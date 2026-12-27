@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 
 NAME=Capsule
 BUNDLE_ID=${BUNDLE_ID:-fr.basilelt.capsule}
-VERSION=${VERSION:-0.1.0}
+VERSION=${VERSION:-0.1.1}
 IDENTITY=${CODESIGN_IDENTITY:--}
 APP=build/$NAME.app
 
