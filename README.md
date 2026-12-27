@@ -65,3 +65,7 @@ Capsule does not redistribute any of the following. They are downloaded on your 
 
 - Android Emulator, platform-tools and system images: Google, under the Android SDK license terms shown in the app.
 - Magisk: topjohnwu and contributors, GPL-3.0.
+
+## License
+
+Capsule is free software, released under the GNU General Public License v3.0. See [LICENSE](LICENSE).
