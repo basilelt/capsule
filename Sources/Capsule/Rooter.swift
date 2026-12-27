@@ -20,6 +20,7 @@ enum Rooter {
     static func root(report: @escaping @Sendable (String) -> Void) async throws {
         let fm = FileManager.default
         guard await Device.isBooted() else { throw CapsuleError("Start Android before rooting it") }
+        try await Device.checkRunningVersion()
 
         report("Downloading Magisk \(version)")
         try await fetch(apkURL, to: apk, sha256: apkSHA256)
@@ -74,6 +75,7 @@ enum Rooter {
     }
 
     static func installSuCompat() async throws {
+        try await Device.checkRunningVersion()
         guard try await Device.adb("shell", "su -c id").output.contains("uid=0") else {
             throw CapsuleError("Grant root to \"Shell\" in Magisk > Superuser > + first")
         }
@@ -97,6 +99,7 @@ enum Rooter {
     }
 
     static func unroot() async throws {
+        try await Device.checkRunningVersion()
         let wasRunning = await Device.isRunning()
         if wasRunning { try await Device.stop() }
         try? FileManager.default.removeItem(at: Paths.patchedRamdisk)

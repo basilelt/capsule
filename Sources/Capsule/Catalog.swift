@@ -27,15 +27,18 @@ enum Catalog {
         async let images = fetch(imageBase.appendingPathComponent("sys-img2-3.xml"))
         let (toolsManifest, imagesManifest) = try await (tools, images)
 
-        let emulator = try pick(toolsManifest, path: "emulator", arch: "aarch64")
-        let platformTools = try pick(toolsManifest, path: "platform-tools", arch: nil)
-        let image = try pick(imagesManifest, path: Paths.imagePackage, arch: nil)
-
-        let items = [
-            item(emulator, base: base, into: Paths.sdk),
-            item(platformTools, base: base, into: Paths.sdk),
-            item(image, base: imageBase, into: Paths.sdk.appendingPathComponent(Paths.imageParentRel, isDirectory: true)),
-        ]
+        let fm = FileManager.default
+        var items: [InstallItem] = []
+        if !fm.isExecutableFile(atPath: Paths.emulator.path) {
+            items.append(item(try pick(toolsManifest, path: "emulator", arch: "aarch64"), base: base, into: Paths.sdk))
+        }
+        if !fm.isExecutableFile(atPath: Paths.adb.path) {
+            items.append(item(try pick(toolsManifest, path: "platform-tools", arch: nil), base: base, into: Paths.sdk))
+        }
+        if !fm.fileExists(atPath: Paths.stockRamdisk.path) {
+            items.append(item(try pick(imagesManifest, path: Paths.imagePackage, arch: nil), base: imageBase,
+                              into: Paths.sdk.appendingPathComponent(Paths.imageParentRel, isDirectory: true)))
+        }
 
         let allLicenses = toolsManifest.licenses.merging(imagesManifest.licenses) { $1 }
         var seen = Set<String>()

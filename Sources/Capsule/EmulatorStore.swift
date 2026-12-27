@@ -11,6 +11,7 @@ enum Phase: Equatable {
 @Observable
 final class EmulatorStore {
     private(set) var phase: Phase = .notInstalled
+    private(set) var version = Paths.version
     private(set) var isRooted = false
     private(set) var activity: String?
     private(set) var progress: Double?
@@ -42,8 +43,22 @@ final class EmulatorStore {
         isRooted = Device.isRooted
     }
 
+    func select(_ version: AndroidVersion) {
+        guard !isBusy, phase != .running else { return }
+        Paths.select(version)
+        self.version = version
+        Task { await refreshPhase() }
+    }
+
     func loadPlan() {
-        perform("Reading Google's catalog") { self.plan = try await Catalog.load() }
+        perform("Reading Google's catalog") {
+            let plan = try await Catalog.load()
+            if plan.items.isEmpty {
+                try await Installer.install(plan) { _, _ in }
+            } else {
+                self.plan = plan
+            }
+        }
     }
 
     func dismissPlan() {
@@ -90,6 +105,10 @@ final class EmulatorStore {
 
     func installAPK(_ url: URL) {
         perform("Installing \(url.lastPathComponent)") { try await Device.installAPK(url) }
+    }
+
+    func removeVersion() {
+        perform("Removing \(version.name)") { try await Device.removeVersion() }
     }
 
     func removeEverything() {

@@ -34,7 +34,7 @@ enum Device {
         target=android-\(Paths.apiLevel)
 
         """
-        try pointer.write(to: Paths.avdHome.appendingPathComponent("\(Paths.avdName).ini"), atomically: true, encoding: .utf8)
+        try pointer.write(to: Paths.avdPointer, atomically: true, encoding: .utf8)
 
         let cores = max(2, min(4, ProcessInfo.processInfo.activeProcessorCount / 2))
         let config = """
@@ -146,6 +146,24 @@ enum Device {
             try await Task.sleep(for: .seconds(1))
         }
         throw CapsuleError("The emulator did not stop")
+    }
+
+    static func checkRunningVersion() async throws {
+        guard await isRunning() else { return }
+        let running = try await adb("shell", "getprop", "ro.build.version.sdk").trimmed
+        guard running == String(Paths.apiLevel) else {
+            throw CapsuleError("The running device is API \(running), not \(Paths.version.name). Stop it first.")
+        }
+    }
+
+    static func removeVersion() async throws {
+        try await checkRunningVersion()
+        try await stop()
+        let fm = FileManager.default
+        for url in [Paths.avdDir, Paths.avdPointer, Paths.sdk.appendingPathComponent(Paths.imageRootRel)]
+        where fm.fileExists(atPath: url.path) {
+            try fm.removeItem(at: url)
+        }
     }
 
     static func installAPK(_ url: URL) async throws {

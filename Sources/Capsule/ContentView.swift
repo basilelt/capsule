@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 struct ContentView: View {
     @Environment(EmulatorStore.self) private var store
     @State private var confirmRemoval = false
+    @State private var confirmVersionRemoval = false
     @State private var confirmRoot = false
     @State private var dropTargeted = false
 
@@ -14,6 +15,14 @@ struct ContentView: View {
             Image(systemName: "iphone.gen3")
                 .font(.system(size: 56, weight: .light))
                 .foregroundStyle(.tint)
+
+            Picker("Android version", selection: Binding(get: { store.version }, set: { store.select($0) })) {
+                ForEach(AndroidVersion.all) { Text($0.name).tag($0) }
+            }
+            .labelsHidden()
+            .fixedSize()
+            .disabled(store.isBusy || store.phase == .running)
+            .help("Each version is a separate device with its own apps and data. Stop Android to switch.")
 
             Text(title)
                 .font(.title2.weight(.semibold))
@@ -45,6 +54,11 @@ struct ContentView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 Spacer()
+                if store.phase != .notInstalled {
+                    Button("Remove \(store.version.name)…", role: .destructive) { confirmVersionRemoval = true }
+                        .controlSize(.small)
+                        .disabled(store.isBusy)
+                }
                 Button("Remove all data…", role: .destructive) { confirmRemoval = true }
                     .controlSize(.small)
                     .disabled(store.diskUsage == 0 || store.isBusy)
@@ -74,6 +88,11 @@ struct ContentView: View {
         } message: {
             Text("This cannot be undone.")
         }
+        .confirmationDialog("Delete \(store.version.name), its apps and its data?", isPresented: $confirmVersionRemoval) {
+            Button("Delete", role: .destructive) { store.removeVersion() }
+        } message: {
+            Text("Other Android versions are kept. This cannot be undone.")
+        }
         .confirmationDialog("Root this Android device with Magisk?", isPresented: $confirmRoot) {
             Button("Root") { store.root() }
         } message: {
@@ -95,7 +114,7 @@ struct ContentView: View {
     private var actions: some View {
         switch store.phase {
         case .notInstalled:
-            Button("Install Android") { store.loadPlan() }
+            Button("Install \(store.version.name)") { store.loadPlan() }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
         case .stopped:
@@ -121,9 +140,9 @@ struct ContentView: View {
 
     private var title: String {
         switch store.phase {
-        case .notInstalled: "Android is not installed yet"
-        case .stopped: "Android is ready"
-        case .running: store.isRooted ? "Android is running, rooted" : "Android is running"
+        case .notInstalled: "\(store.version.name) is not installed yet"
+        case .stopped: store.isRooted ? "\(store.version.name) is ready, rooted" : "\(store.version.name) is ready"
+        case .running: store.isRooted ? "\(store.version.name) is running, rooted" : "\(store.version.name) is running"
         }
     }
 

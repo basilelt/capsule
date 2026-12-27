@@ -6,13 +6,13 @@ Capsule is a front end for Google's own Android Emulator. It downloads the emula
 
 ## What it does
 
-- Downloads the Android Emulator, platform-tools and the Android 14 Google Play arm64 image straight from Google. You read and accept Google's licenses in the app.
-- Creates one virtual device and starts it without snapshots, to save disk.
+- Downloads the Android Emulator, platform-tools and a Google Play arm64 image straight from Google. Android 14 by default; the version menu offers Android 9 to 16. Android 9 and 14 are the tested ones. You read and accept Google's licenses in the app.
+- Creates one virtual device per Android version, each with its own apps and data, and starts it without snapshots, to save disk. One device runs at a time, and each version can be removed on its own.
 - Roots the device with Magisk by patching a copy of the boot ramdisk. Google's image is left untouched, so "Remove root" restores the stock boot.
 - Installs an APK when you drop it on the window.
 - Keeps everything in `~/Library/Capsule`. "Remove all data" deletes it.
 
-Disk use is about 6 GB after install and first boot. The app itself is under 1 MB.
+Disk use is about 6 GB after install and first boot of Android 14. Each extra version adds its image and data. The app itself is under 1 MB.
 
 ## What it does not do
 
@@ -23,7 +23,7 @@ Disk use is about 6 GB after install and first boot. The app itself is under 1 M
 ## Requirements
 
 - Apple Silicon Mac, macOS 14 or later
-- 8 GB of free disk space
+- 8 GB of free disk space for the first install
 - Xcode, to build
 
 ## Build
@@ -49,7 +49,7 @@ Press "Root with Magisk…" while Android is running. Capsule downloads Magisk a
 1. In the Magisk app, accept "Requires additional setup". Android reboots once.
 2. Grant root per app in Magisk > Superuser > +. Add "Shell" to use `su` over adb.
 
-Magisk only places `su` in `/system_ext/bin`. Older root apps that look for it at a fixed path report "no root". Once Shell has root, "Expose su for older root apps" installs a small Magisk module that adds `/system/bin/su` and restarts Android.
+Magisk only places `su` in `/system_ext/bin` (`/sbin` on Android 9). Older root apps that look for it at a fixed path report "no root". Once Shell has root, "Expose su for older root apps" installs a small Magisk module that adds `/system/bin/su` and restarts Android.
 
 ## Command line
 
@@ -59,7 +59,7 @@ The same binary has a small command-line mode for scripting and debugging:
 build/Capsule.app/Contents/MacOS/Capsule --cli status
 ```
 
-Commands: `catalog`, `status`, `avd`, `start`, `stop`, `root`, `su-compat`, `unroot`, `apk <file>`. Installing is only available in the app, because it requires accepting Google's licenses.
+Commands: `versions`, `use <api>`, `catalog`, `status`, `avd`, `start`, `stop`, `root`, `su-compat`, `unroot`, `apk <file>`. Installing is only available in the app, because it requires accepting Google's licenses.
 
 ## Third-party software
 

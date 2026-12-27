@@ -22,7 +22,7 @@ struct CapsuleApp: App {
         Window("Capsule", id: "main") {
             ContentView()
                 .environment(store)
-                .frame(minWidth: 460, minHeight: 360)
+                .frame(minWidth: 460, minHeight: 400)
         }
         .windowResizability(.contentSize)
     }
@@ -38,8 +38,21 @@ enum CLI {
                     print("\(item.id) \(item.version) \(item.size) \(item.license) \(item.url.absoluteString)")
                 }
                 for license in plan.licenses { print("license \(license.id) \(license.text.count) chars") }
+            case "versions":
+                let current = Paths.version
+                for version in AndroidVersion.all {
+                    Paths.version = version
+                    print("\(version == current ? "*" : " ") \(version.api) \(version.name) installed=\(Device.isInstalled) rooted=\(Device.isRooted)")
+                }
+                Paths.version = current
+            case "use":
+                guard let version = AndroidVersion.all.first(where: { String($0.api) == arguments.dropFirst().first }) else {
+                    throw CapsuleError("Unknown version. Run: Capsule --cli versions")
+                }
+                guard !(await Device.isRunning()) else { throw CapsuleError("Stop Android before switching version") }
+                Paths.select(version)
             case "status":
-                print("installed=\(Device.isInstalled) rooted=\(Device.isRooted)")
+                print("version=\(Paths.version.api) installed=\(Device.isInstalled) rooted=\(Device.isRooted)")
                 print("running=\(await Device.isRunning()) booted=\(await Device.isBooted())")
                 print("magisk=\((try? await Rooter.magiskVersion()) ?? "none")")
             case "avd": try Device.writeAVD()
@@ -50,7 +63,7 @@ enum CLI {
             case "su-compat": try await Rooter.installSuCompat()
             case "apk": try await Device.installAPK(URL(fileURLWithPath: arguments.dropFirst().first ?? ""))
             default:
-                print("usage: Capsule --cli catalog|status|avd|start|stop|root|su-compat|unroot|apk <file>")
+                print("usage: Capsule --cli versions|use <api>|catalog|status|avd|start|stop|root|su-compat|unroot|apk <file>")
                 return 2
             }
             return 0

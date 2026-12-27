@@ -1,19 +1,18 @@
 import Foundation
 
 enum Installer {
-    static let requiredFreeSpace: Int64 = 8 << 30
-
     static func install(_ plan: InstallPlan, report: @escaping @Sendable (String, Double) -> Void) async throws {
         let fm = FileManager.default
         try fm.createDirectory(at: Paths.root, withIntermediateDirectories: true)
 
         let free = try Paths.root.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
             .volumeAvailableCapacityForImportantUsage ?? 0
-        guard free >= requiredFreeSpace else {
-            throw CapsuleError("Not enough disk space: \(free.formatted(.byteCount(style: .file))) free, 8 GB needed")
+        let needed = plan.totalSize * 3 + (2 << 30)
+        guard free >= needed else {
+            throw CapsuleError("Not enough disk space: \(free.formatted(.byteCount(style: .file))) free, \(needed.formatted(.byteCount(style: .file))) needed")
         }
 
-        let total = Double(plan.totalSize)
+        let total = Double(max(plan.totalSize, 1))
         var done: Int64 = 0
         for item in plan.items {
             let zip = Paths.downloads.appendingPathComponent(item.url.lastPathComponent)
