@@ -22,17 +22,24 @@ final class EmulatorStore {
     var isBusy: Bool { activity != nil }
 
     init() {
-        Task { await refresh() }
+        Task {
+            await refresh()
+            while true {
+                try? await Task.sleep(for: .seconds(3))
+                if !isBusy { await refreshPhase() }
+            }
+        }
     }
 
     func refresh() async {
-        if !Device.isInstalled {
-            phase = .notInstalled
-        } else {
-            phase = await Device.isRunning() ? .running : .stopped
-        }
-        isRooted = Device.isRooted
+        await refreshPhase()
         diskUsage = await Self.size(of: Paths.root)
+    }
+
+    private func refreshPhase() async {
+        let running = Device.isInstalled ? await Device.isRunning() : false
+        phase = !Device.isInstalled ? .notInstalled : running ? .running : .stopped
+        isRooted = Device.isRooted
     }
 
     func loadPlan() {
