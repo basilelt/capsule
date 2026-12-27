@@ -18,7 +18,7 @@ hdiutil create -volname "$NAME" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/de
 rm -rf "$STAGE"
 
 if [ -n "${CODESIGN_IDENTITY:-}" ]; then
-  codesign --force --sign "$CODESIGN_IDENTITY" "$DMG"
+  codesign --force --timestamp --sign "$CODESIGN_IDENTITY" "$DMG"
 fi
 if [ -n "${NOTARY_PROFILE:-}" ]; then
   xcrun notarytool submit "$DMG" --keychain-profile "$NOTARY_PROFILE" --wait

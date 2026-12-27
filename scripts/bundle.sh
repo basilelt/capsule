@@ -35,5 +35,7 @@ cat > "$APP/Contents/Info.plist" <<EOF
 </plist>
 EOF
 
-codesign --force --options runtime --sign "$IDENTITY" "$APP"
+TIMESTAMP=--timestamp
+[ "$IDENTITY" = "-" ] && TIMESTAMP=--timestamp=none
+codesign --force --options runtime $TIMESTAMP --sign "$IDENTITY" "$APP"
 echo "$APP"
