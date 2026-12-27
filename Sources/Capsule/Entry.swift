@@ -47,9 +47,10 @@ enum CLI {
             case "stop": try await Device.stop()
             case "root": try await Rooter.root { print($0) }
             case "unroot": try await Rooter.unroot()
+            case "su-compat": try await Rooter.installSuCompat()
             case "apk": try await Device.installAPK(URL(fileURLWithPath: arguments.dropFirst().first ?? ""))
             default:
-                print("usage: Capsule --cli catalog|status|avd|start|stop|root|unroot|apk <file>")
+                print("usage: Capsule --cli catalog|status|avd|start|stop|root|su-compat|unroot|apk <file>")
                 return 2
             }
             return 0

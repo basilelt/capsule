@@ -73,6 +73,29 @@ enum Rooter {
         return result.ok ? result.trimmed : nil
     }
 
+    static func installSuCompat() async throws {
+        guard try await Device.adb("shell", "su -c id").output.contains("uid=0") else {
+            throw CapsuleError("Grant root to \"Shell\" in Magisk > Superuser > + first")
+        }
+        let module = "/data/adb/modules/su_compat"
+        let prop = [
+            "id=su_compat",
+            "name=su compatibility path",
+            "version=1",
+            "versionCode=1",
+            "author=Capsule",
+            "description=Exposes su at /system/bin/su for apps that look for it at a fixed path",
+        ].joined(separator: "\\n")
+        let script = "mkdir -p \(module)/system/bin && printf '\(prop)\\n' > \(module)/module.prop"
+            + " && ln -sf \"$(command -v magisk)\" \(module)/system/bin/su"
+        try await Device.adbCheck("shell", "su", "-c", "'\(script.replacingOccurrences(of: "'", with: "'\\''"))'")
+        try await Device.stop()
+        try await Device.start()
+        guard try await Device.adb("shell", "/system/bin/su -c id").output.contains("uid=0") else {
+            throw CapsuleError("su is still missing from /system/bin after the restart")
+        }
+    }
+
     static func unroot() async throws {
         let wasRunning = await Device.isRunning()
         if wasRunning { try await Device.stop() }

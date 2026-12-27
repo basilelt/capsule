@@ -80,6 +80,10 @@ final class EmulatorStore {
         }
     }
 
+    func installSuCompat() {
+        perform("Exposing su at /system/bin") { try await Rooter.installSuCompat() }
+    }
+
     func unroot() {
         perform("Removing root") { try await Rooter.unroot() }
     }

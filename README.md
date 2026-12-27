@@ -49,6 +49,8 @@ Press "Root with Magisk…" while Android is running. Capsule downloads Magisk a
 1. In the Magisk app, accept "Requires additional setup". Android reboots once.
 2. Grant root per app in Magisk > Superuser > +. Add "Shell" to use `su` over adb.
 
+Magisk only places `su` in `/system_ext/bin`. Older root apps that look for it at a fixed path report "no root". Once Shell has root, "Expose su for older root apps" installs a small Magisk module that adds `/system/bin/su` and restarts Android.
+
 ## Command line
 
 The same binary has a small command-line mode for scripting and debugging:
@@ -57,7 +59,7 @@ The same binary has a small command-line mode for scripting and debugging:
 build/Capsule.app/Contents/MacOS/Capsule --cli status
 ```
 
-Commands: `catalog`, `status`, `avd`, `start`, `stop`, `root`, `unroot`, `apk <file>`. Installing is only available in the app, because it requires accepting Google's licenses.
+Commands: `catalog`, `status`, `avd`, `start`, `stop`, `root`, `su-compat`, `unroot`, `apk <file>`. Installing is only available in the app, because it requires accepting Google's licenses.
 
 ## Third-party software
 

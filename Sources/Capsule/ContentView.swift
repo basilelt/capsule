@@ -110,6 +110,8 @@ struct ContentView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
             if store.isRooted {
+                Button("Expose su for older root apps") { store.installSuCompat() }
+                    .help("Adds /system/bin/su through a Magisk module. Needs root granted to Shell.")
                 Button("Remove root") { store.unroot() }
             } else {
                 Button("Root with Magisk…") { confirmRoot = true }
