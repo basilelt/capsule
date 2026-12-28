@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 NAME=Capsule
-VERSION=${VERSION:-0.2.0}
+VERSION=${VERSION:-0.2.1}
 DMG=build/$NAME-$VERSION.dmg
 STAGE=build/dmg
 
