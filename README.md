@@ -49,6 +49,8 @@ Press "Root with Magisk…" while Android is running. Capsule downloads Magisk a
 1. In the Magisk app, accept "Requires additional setup". Android reboots once.
 2. Grant root per app in Magisk > Superuser > +. Add "Shell" to use `su` over adb.
 
+On Android 9, the Magisk app then warns at every launch that the device "needs reflash". Choose Cancel. That image has no partition Magisk can use for early-boot files; root, per-app grants and modules without early-boot SELinux rules work without it.
+
 Magisk only places `su` in `/system_ext/bin` (`/sbin` on Android 9). Older root apps that look for it at a fixed path report "no root". Once Shell has root, "Expose su for older root apps" installs a small Magisk module that adds `/system/bin/su` and restarts Android.
 
 ## Command line

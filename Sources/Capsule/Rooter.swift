@@ -11,7 +11,15 @@ enum Rooter {
     private static let script = Paths.magisk.appendingPathComponent("avd_patch.sh")
     private static let remoteDir = "/data/local/tmp"
 
-    static let nextSteps = """
+    static var nextSteps: String {
+        Paths.apiLevel == 28 ? steps + "\n" + pieNote : steps
+    }
+
+    private static let pieNote = """
+    On Android 9, Magisk then warns on every launch that the device "needs reflash". Choose Cancel: this image has no partition Magisk can use for early-boot files, and root works without it.
+    """
+
+    private static let steps = """
     Magisk is open in Android. Two steps remain there:
     1. Accept "Requires additional setup". Android reboots once.
     2. Grant root per app in Magisk > Superuser > +. Magisk \(version) no longer shows a prompt, so apps are denied until added. Add "Shell" for adb.
