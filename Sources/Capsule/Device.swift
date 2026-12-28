@@ -104,6 +104,9 @@ enum Device {
             "-ports", "\(consolePort),\(consolePort + 1)",
             "-no-snapshot",
             "-no-boot-anim",
+            // The emulator advertises an IPv6 route that can go nowhere; Google sign-in then times out on Android 9.
+            "-network-user-mode-options", "ipv6=off",
+            "-wifi-user-mode-options", "ipv6=off",
         ]
         if isRooted {
             arguments += ["-ramdisk", Paths.patchedRamdisk.path, "-feature", "-SystemAsRoot"]
